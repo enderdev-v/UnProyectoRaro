@@ -13,6 +13,7 @@ python -m uvicorn app.main:app --reload
 ```
 
 Abrir `http://127.0.0.1:8000/`, `/docs` y `/health`.
+Las métricas Prometheus están disponibles en `http://127.0.0.1:8000/metrics`.
 
 ## 2. Probar Docker (si se incluye un Dockerfile)
 
@@ -36,11 +37,3 @@ git push -u origin main
 ```
 
 En **Actions**, observar los jobs `test` y `docker`. La publicación ocurre solo en push a `main` después de pasar las pruebas. En Pull Request se ejecutan pruebas, pero no se publica la imagen.
-
-## Notas
-
-- `PokemonData.csv` contiene las estadísticas base, tipos, generación y condición legendaria.
-- Como el CSV no tiene una etiqueta histórica de meta, la aplicación crea una etiqueta proxy para el 25% superior de un puntaje basado en total de estadísticas, velocidad, mejor estadística ofensiva y condición legendaria.
-- Variables de entrada: nombre, tipos, HP, ataque, defensa, ataque especial, defensa especial, velocidad, generación y si es legendario.
-- El workflow implementa integración continua y publicación de imagen (Continuous Delivery), no despliegue automático a producción.
-- Para producción, fijar versiones exactas de dependencias, verificar el artefacto y usar datos/modelos validados.

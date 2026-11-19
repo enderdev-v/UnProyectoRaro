@@ -1,0 +1,13 @@
+stages:
+  train:
+    cmd: python -m scripts.train
+    deps:
+      - PokemonData.csv
+      - app/model.py
+      - scripts/train.py
+    params:
+      - classification_quantile
+      - random_state
+      - n_estimators
+    outs:
+      - models/champion.joblib

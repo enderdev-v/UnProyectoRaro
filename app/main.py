@@ -1,51 +1,34 @@
-from pathlib import Path
+import time
+
 import pandas as pd
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
 from app.schemas import PokemonInput
-
-BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_PATH = BASE_DIR / "PokemonData.csv"
-pokemon_data = pd.read_csv(DATA_PATH)
-
-STAT_COLUMNS = ["HP", "Attack", "Defense", "SpAtk", "SpDef", "Speed"]
-FEATURE_COLUMNS = ["Type1", "Type2", *STAT_COLUMNS, "Generation", "Legendary"]
-
-
-def competitive_score(frame: pd.DataFrame) -> pd.Series:
-    total_stats = frame[STAT_COLUMNS].sum(axis=1)
-    best_offense = frame[["Attack", "SpAtk"]].max(axis=1)
-    return total_stats + frame["Speed"] * 0.5 + best_offense * 0.5 + frame["Legendary"].astype(int) * 50
-
-
-pokemon_data["Type2"] = pokemon_data["Type2"].fillna("None")
-pokemon_data["meta_score"] = competitive_score(pokemon_data)
-meta_cutoff = float(pokemon_data["meta_score"].quantile(0.75))
-pokemon_data["is_meta"] = (pokemon_data["meta_score"] >= meta_cutoff).astype(int)
-
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("categorical", OneHotEncoder(handle_unknown="ignore"), ["Type1", "Type2"]),
-        ("numeric", "passthrough", [*STAT_COLUMNS, "Generation", "Legendary"]),
-    ]
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+from app.model import (
+    BASE_DIR,
+    DATA_PATH,
+    build_model,
+    prepare_training_data,
 )
-model = Pipeline(
-    steps=[
-        ("preprocessor", preprocessor),
-        ("classifier", RandomForestClassifier(n_estimators=250, random_state=42, class_weight="balanced")),
-    ]
-)
-model.fit(pokemon_data[FEATURE_COLUMNS], pokemon_data["is_meta"])
+
+training_features, training_target, meta_cutoff = prepare_training_data(DATA_PATH)
+model = build_model()
+model.fit(training_features, training_target)
 
 app = FastAPI(title="Pokemon Meta Predictor API", version="1.0")
+PREDICTIONS = Counter("pokemon_predictions_total", "Total de predicciones realizadas", ["prediction"])
+PREDICTION_LATENCY = Histogram("pokemon_prediction_latency_seconds", "Latencia de /predict")
 
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+async def metrics():
+    return HTMLResponse(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -53,6 +36,7 @@ async def home():
 
 @app.post("/predict")
 async def predict(pokemon: PokemonInput):
+    started_at = time.perf_counter()
     values = pokemon.model_dump()
     frame = pd.DataFrame([{
         "Type1": values["type1"],
@@ -68,6 +52,8 @@ async def predict(pokemon: PokemonInput):
     }])
     prediction = int(model.predict(frame)[0])
     probability = float(model.predict_proba(frame)[0, 1])
+    PREDICTIONS.labels(prediction=str(prediction)).inc()
+    PREDICTION_LATENCY.observe(time.perf_counter() - started_at)
     return {
         "pokemon": values["name"],
         "prediction": prediction,
