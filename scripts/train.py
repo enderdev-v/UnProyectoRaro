@@ -7,7 +7,7 @@ from app.model import DATA_PATH, MODEL_PATH, prepare_training_data, train_model
 
 
 def main() -> None:
-    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "mlruns")
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db")
     try:
         import mlflow
         import mlflow.sklearn
@@ -33,7 +33,11 @@ def main() -> None:
             "classification_cutoff": cutoff,
         })
         mlflow.log_artifact(str(DATA_PATH))
-        mlflow.sklearn.log_model(model, "model")
+        mlflow.sklearn.log_model(
+            model,
+            "model",
+            skops_trusted_types=["sklearn.tree._tree.Tree"],
+        )
         print(f"Modelo guardado en {MODEL_PATH}; tracking en {tracking_uri}.")
 
 

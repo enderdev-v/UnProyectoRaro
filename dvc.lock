@@ -1,0 +1,27 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python -m scripts.train
+    deps:
+    - path: PokemonData.csv
+      hash: md5
+      md5: f3eb2892f63ba961cd5c5cd28e2e4878
+      size: 41636
+    - path: app/model.py
+      hash: md5
+      md5: dbe2621180e13dea38832e394eb7265d
+      size: 2281
+    - path: scripts/train.py
+      hash: md5
+      md5: ce8b84b3ec7c0a2205dd3817443b3567
+      size: 1518
+    params:
+      params.yaml:
+        classification_quantile: 0.75
+        n_estimators: 250
+        random_state: 42
+    outs:
+    - path: models/champion.joblib
+      hash: md5
+      md5: 1d476ab283aaebf732d986180e9dd0bc
+      size: 3803842

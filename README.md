@@ -37,3 +37,14 @@ git push -u origin main
 ```
 
 En **Actions**, observar los jobs `test` y `docker`. La publicación ocurre solo en push a `main` después de pasar las pruebas. En Pull Request se ejecutan pruebas, pero no se publica la imagen.
+
+## MLOps
+
+- Instalar las herramientas con `python -m pip install -r requirements-mlops.txt`.
+- Reproducir el entrenamiento con `dvc repro`.
+- Ejecutar tracking con `python -m scripts.train`.
+- Consultar MLflow con `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
+- El DAG de Airflow está en `airflow/dags/pokemon_pipeline.py`.
+- Las métricas Prometheus están en `/metrics`.
+
+El detalle de cada implementación está en `IMPLEMENTACIONES_PENDIENTES.txt`.
