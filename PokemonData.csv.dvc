@@ -1,0 +1,5 @@
+outs:
+- md5: 9d32bda08281da93df306986e3ee201b
+  size: 41631
+  hash: md5
+  path: PokemonData.csv
