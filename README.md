@@ -46,5 +46,27 @@ En **Actions**, observar los jobs `test` y `docker`. La publicación ocurre solo
 - Consultar MLflow con `mlflow ui --backend-store-uri sqlite:///mlflow.db`.
 - El DAG de Airflow está en `airflow/dags/pokemon_pipeline.py`.
 - Las métricas Prometheus están en `/metrics`.
+-
+## Ejecutar toda la plataforma
 
-El detalle de cada implementación está en `IMPLEMENTACIONES_PENDIENTES.txt`.
+```bat
+docker compose up --build
+```
+
+Servicios disponibles:
+
+- API y formulario: <http://localhost:8000>
+- Airflow: <http://localhost:8080> (usuario: `admin`, contraseña: `admin`)
+- MLflow: <http://localhost:5000>
+- Prometheus: <http://localhost:9090>
+- Grafana: <http://localhost:3000> (usuario: `admin`, contraseña: `admin`)
+
+## DVC
+
+El almacenamiento local predeterminado está configurado en `dvc-storage/`.
+
+```bat
+dvc repro
+dvc push
+dvc pull
+```

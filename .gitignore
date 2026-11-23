@@ -5,3 +5,5 @@ __pycache__/
 .env
 mlflow.db
 mlruns/
+dvc-storage/
+*.csv

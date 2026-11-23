@@ -9,12 +9,12 @@ stages:
       size: 41636
     - path: app/model.py
       hash: md5
-      md5: dbe2621180e13dea38832e394eb7265d
-      size: 2281
+      md5: 3a99537ed326f39d23893a8381428753
+      size: 2638
     - path: scripts/train.py
       hash: md5
-      md5: ce8b84b3ec7c0a2205dd3817443b3567
-      size: 1518
+      md5: 6aa3cfe66ba8d85bf93416f76d484624
+      size: 2194
     params:
       params.yaml:
         classification_quantile: 0.75

@@ -1,0 +1,30 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {
+      "title": "Predicciones totales",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [{"expr": "sum(pokemon_predictions_total)", "refId": "A"}]
+    },
+    {
+      "title": "Latencia de prediccion",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [{"expr": "rate(pokemon_prediction_latency_seconds_sum[5m]) / rate(pokemon_prediction_latency_seconds_count[5m])", "refId": "A"}]
+    },
+    {
+      "title": "Predicciones por clase",
+      "type": "timeseries",
+      "gridPos": {"h": 9, "w": 24, "x": 0, "y": 8},
+      "targets": [{"expr": "pokemon_predictions_total", "legendFormat": "Clase {{prediction}}", "refId": "A"}]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["pokemon", "mlops"],
+  "title": "Pokemon API MLOps",
+  "timezone": "browser",
+  "version": 1
+}

@@ -13,5 +13,5 @@ with DAG(
 ) as dag:
     train_and_track = BashOperator(
         task_id="train_and_track_model",
-        bash_command="cd {{ var.value.pokemon_project_dir | default('/opt/pokemon') }} && dvc repro",
+        bash_command="cd {{ var.value.pokemon_project_dir | default('/opt/pokemon') }} && dvc repro && dvc push",
     )

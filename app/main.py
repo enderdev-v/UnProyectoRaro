@@ -1,6 +1,7 @@
 import time
 
 import pandas as pd
+import joblib
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from app.schemas import PokemonInput
@@ -9,12 +10,16 @@ from app.model import (
     BASE_DIR,
     DATA_PATH,
     build_model,
+    MODEL_PATH,
     prepare_training_data,
 )
 
 training_features, training_target, meta_cutoff = prepare_training_data(DATA_PATH)
-model = build_model()
-model.fit(training_features, training_target)
+if MODEL_PATH.is_file():
+    model = joblib.load(MODEL_PATH)
+else:
+    model = build_model()
+    model.fit(training_features, training_target)
 
 app = FastAPI(title="Pokemon Meta Predictor API", version="1.0")
 PREDICTIONS = Counter("pokemon_predictions_total", "Total de predicciones realizadas", ["prediction"])
